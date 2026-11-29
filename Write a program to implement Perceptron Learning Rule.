@@ -1,0 +1,77 @@
+simplle code:
+
+w = [-1, 1, 1]
+lr = 0.1
+
+data = [
+    ([1, 0, 0], 0),
+    ([1, 0, 1], 0),
+    ([1, 1, 0], 0),
+    ([1, 1, 1], 1)
+]
+
+def output(w, x):
+    return 1 if sum(a*b for a,b in zip(w,x)) >= 0 else 0
+
+for epoch in range(10):
+    error = 0
+    for x, target in data:
+        y = output(w, x)
+        e = target - y
+        error += abs(e)
+
+        for i in range(3):
+            w[i] += lr * e * x[i]
+
+    if error == 0:
+        break
+
+print("Final Weights:", w)
+print("AND Gate Output:")
+
+for x, target in data:
+    print(x[1:], "=", output(w, x))
+
+main code:
+w = [-1, 1, 1]
+learning_rate = 0.1
+training_data = [
+    ([1, 0, 0], 0),
+    ([1, 0, 1], 0),
+    ([1, 1, 0], 0),
+    ([1, 1, 1], 1)
+]
+def perceptron_output(weights, inputs):
+    activation = sum(w * x for w, x in zip(weights, inputs))
+    return 1 if activation >= 0 else 0
+def train_perceptron(weights, data, lr, epochs=10):
+    for epoch in range(epochs):
+        print(f"\nEpoch {epoch + 1}")
+        total_error = 0
+
+        for inputs, target in data:
+            output = perceptron_output(weights, inputs)
+            error = target - output
+            total_error += abs(error)
+
+            for i in range(len(weights)):
+                weights[i] += lr * error * inputs[i]
+
+            print(f"Inputs: {inputs[1:]}, Target: {target}, "
+                  f"Output: {output}, Weights: {weights}")
+
+        if total_error == 0:
+            print("Training complete with zero error.")
+            break
+
+    return weights
+final_weights = train_perceptron(
+    w, training_data, learning_rate
+)
+
+print("\nFinal weights:", final_weights)
+print("\nTesting Perceptron:")
+for inputs, target in training_data:
+    output = perceptron_output(final_weights, inputs)
+    print(f"Input: {inputs[1:]}, Expected: {target}, "
+          f"Predicted: {output}")
