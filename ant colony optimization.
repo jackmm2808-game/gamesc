@@ -1,0 +1,66 @@
+package:python -m pip install numpy
+
+code:
+import random
+import numpy as np
+import matplotlib.pyplot as plt
+
+n = 6
+ants = 10
+iterations = 100
+
+cities = np.random.rand(n, 2) * 100
+distance = np.zeros((n, n))
+
+for i in range(n):
+    for j in range(n):
+        distance[i][j] = np.linalg.norm(cities[i] - cities[j])
+
+pheromone = np.ones((n, n))
+best_path = None
+best_distance = float('inf')
+
+for _ in range(iterations):
+    paths = []
+
+    for ant in range(ants):
+        path = [random.randint(0, n-1)]
+
+        while len(path) < n:
+            current = path[-1]
+            choices = [i for i in range(n) if i not in path]
+            next_city = min(choices, key=lambda x:
+                            distance[current][x] / pheromone[current][x])
+            path.append(next_city)
+
+        path.append(path[0])
+
+        length = sum(distance[path[i]][path[i+1]]
+                     for i in range(n))
+
+        paths.append((path, length))
+
+        if length < best_distance:
+            best_distance = length
+            best_path = path
+
+    pheromone *= 0.5
+
+    for path, length in paths:
+        for i in range(n):
+            a, b = path[i], path[i+1]
+            pheromone[a][b] += 100 / length
+            pheromone[b][a] += 100 / length
+
+print("Best Path:", best_path)
+print("Shortest Distance:", round(best_distance, 2))
+
+x = [cities[i][0] for i in best_path]
+y = [cities[i][1] for i in best_path]
+
+plt.plot(x, y, 'b-o')
+plt.title("Ant Colony Optimization")
+plt.xlabel("X")
+plt.ylabel("Y")
+plt.grid()
+plt.show()
