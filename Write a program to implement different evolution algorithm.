@@ -1,0 +1,90 @@
+simple code:
+import random
+POP_SIZE = 4
+GENE_LEN = 5
+def fitness(x):
+    return int(x, 2) ** 2
+def create():
+    return ''.join(random.choice('01') for i in range(GENE_LEN))
+def crossover(a, b):
+    p = random.randint(1, 4)
+    return a[:p] + b[p:], b[:p] + a[p:]
+def mutate(x):
+    p = random.randint(0, 4)
+    return x[:p] + ('1' if x[p] == '0' else '0') + x[p+1:]
+population = [create() for i in range(POP_SIZE)]
+for gen in range(5):
+    population.sort(key=fitness, reverse=True)
+    print("Generation", gen+1, population[0], fitness(population[0]))
+
+    new_pop = []
+    while len(new_pop) < POP_SIZE:
+        a, b = random.sample(population, 2)
+        c, d = crossover(a, b)
+        new_pop.extend([mutate(c), mutate(d)])
+
+    population = new_pop[:POP_SIZE]
+best = max(population, key=fitness)
+print("Best Solution:", best)
+print("Decimal Value:", int(best, 2))
+print("Fitness:", fitness(best))
+    
+
+main code:
+import random
+POP_SIZE = 4
+GENE_LEN = 5
+GENERATIONS = 5
+CROSSOVER_RATE = 0.7
+MUTATION_RATE = 0.1
+def fitness(ind):
+    return int(ind, 2) ** 2
+def create_individual():
+    return ''.join(random.choice('01') for _ in range(GENE_LEN))
+def mutate(ind):
+    ind_list = list(ind)
+    for i in range(len(ind_list)):
+        if random.random() < MUTATION_RATE:
+            ind_list[i] = '1' if ind_list[i] == '0' else '0'
+    return ''.join(ind_list)
+def crossover(p1, p2):
+    if random.random() < CROSSOVER_RATE:
+        point = random.randint(1, GENE_LEN - 1)
+        return (p1[:point] + p2[point:],
+                p2[:point] + p1[point:])
+    return p1, p2
+def select(pop):
+    total_fit = sum(fitness(i) for i in pop)
+    if total_fit == 0:
+        return random.choice(pop)
+
+    pick = random.uniform(0, total_fit)
+    current = 0
+
+    for ind in pop:
+        current += fitness(ind)
+        if current >= pick:
+            return ind
+
+    return pop[-1]
+population = [create_individual() for _ in range(POP_SIZE)]
+for gen in range(GENERATIONS):
+    best_ind = max(population, key=fitness)
+    print(f"Generation {gen + 1}: {best_ind}, "
+          f"Fitness: {fitness(best_ind)}")
+
+    new_pop = []
+
+    while len(new_pop) < POP_SIZE:
+        parent1 = select(population)
+        parent2 = select(population)
+
+        child1, child2 = crossover(parent1, parent2)
+
+        new_pop.extend([mutate(child1), mutate(child2)])
+
+    population = new_pop[:POP_SIZE]
+best = max(population, key=fitness)
+print(f"\nBest solution: {best}")
+print("Decimal value:", int(best, 2))
+print("Fitness:", fitness(best))
