@@ -1,0 +1,12 @@
+package install:python -m pip install numpy
+code:
+import numpy as np
+def bipolar_sigmoid(x):
+    return (2 / (1 + np.exp(-x))) - 1
+inputs = np.array([1, 0])
+weights = np.array([0.5, -0.4])
+bias = 0.2
+net_input = np.dot(inputs, weights) + bias
+output = bipolar_sigmoid(net_input)
+print("Net Input:", net_input)
+print("Neural Network Output:", round(output, 4))
