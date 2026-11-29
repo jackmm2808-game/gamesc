@@ -1,0 +1,15 @@
+package:python -m pip install numpy
+
+code:
+import numpy as np
+X = np.array([[1, 1], [1, -1], [-1, 1], [-1, -1]])
+weights = np.zeros(2)
+learning_rate = 0.1
+for x in X:
+    weights += learning_rate * x
+
+print("Final Weights:", weights)
+test_input = np.array([1, 1])
+output = np.dot(test_input, weights)
+print("Input:", test_input)
+print("Output:", output)
